@@ -1,12 +1,12 @@
 import time
 import streamlit as st
-from src.i18n.i18n import t
-import src.app_config.config as config
+from modules.i18n.i18n import t
+import modules.app_config.config as config
 config.init_config()
 
-from src.ui.ui_components import selection_header
-from src.ui.records_ui import view_registro_lesion
-from src.db.db_records import save_lesion
+from modules.ui.ui_components import selection_header
+from modules.ui.records_ui import view_registro_lesion
+from modules.db.db_records import save_lesion
 
 st.header(t("Registro de :red[lesiones]"), divider=True)
 
@@ -14,22 +14,24 @@ jugadora_seleccionada, posicion = selection_header()
 
 st.divider()
 
+#st.dataframe(jugadora_seleccionada)
+
 if jugadora_seleccionada and isinstance(jugadora_seleccionada, dict):
-    nombre_completo = (jugadora_seleccionada["nombre"] + " " + jugadora_seleccionada["apellido"]).upper()
-    id_jugadora = jugadora_seleccionada["identificacion"]
+    nombre_completo = jugadora_seleccionada["nombre_jugadora"]
+    id_jugadora = jugadora_seleccionada["id_jugadora"]
     posicion = jugadora_seleccionada["posicion"]
 
     jugadora_info = {
-    "id_jugadora": jugadora_seleccionada.get("identificacion"),
-    "nombre_completo": f"{jugadora_seleccionada.get('nombre', '')} {jugadora_seleccionada.get('apellido', '')}".upper().strip(),
-    "posicion": jugadora_seleccionada.get("posicion"),
+    "id_jugadora": id_jugadora,
+    "nombre_completo": nombre_completo.strip(),
+    "posicion": posicion,
     "id_lesion": None}
 
 else:
     st.info(t("Selecciona una jugadora para continuar."))
     st.stop()
 
-record, error, disabled_evolution = view_registro_lesion(jugadora_info=jugadora_info)
+record, error, disabled_evolution, *_ = view_registro_lesion(jugadora_info=jugadora_info)
 
 ######################## GUARDADO Y REINICIO ########################
 # Inicializar control de estado del botón
@@ -53,15 +55,10 @@ if submitted:
 
             if success:
                 # Si el guardado fue exitoso
-                
                 st.session_state["flash"] = f":material/done_all: Lesión guardada correctamente."
                 st.success(st.session_state["flash"])
-                #{record['id_lesion']}
-                #st.rerun()
-                time.sleep(4)
-                #st.switch_page("pages/switch.py")
-                #st.markdown("""<script>window.scrollTo({top: 0, behavior: 'smooth'});</script>""", unsafe_allow_html=True)
-                
+                time.sleep(1)
+
             else:
                 # Si hubo error en save_lesion, desbloquear botón
                 st.warning(t(":material/warning: No se pudo guardar la lesión. Revisa los datos e inténtalo nuevamente."))
